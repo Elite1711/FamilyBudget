@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FamilyBudget - Gestion financière familiale</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="canvas-container">
+        <canvas id="bgCanvas"></canvas>
+    </div>
+
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">FamilyBudget</span>
+                    <span class="logo-subtitle">Gestion familiale</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="transactions">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="budget">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Budget</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analyses</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="total-balance">
+                    <span class="balance-label">Solde total</span>
+                    <span class="balance-amount" id="totalBalance">0 Ar</span>
+                </div>
+                <button class="btn-add-transaction" id="openAddModal">
+                    <i class="fas fa-plus"></i>
+                    <span>Nouvelle transaction</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <header class="content-header">
+                    <h1>Tableau de bord</h1>
+                    <div class="date-range">
+                        <span id="currentMonth"></span>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon revenue">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Revenus</span>
+                            <span class="stat-value" id="totalRevenue">0 Ar</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon expenses">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Dépenses</span>
+                            <span class="stat-value" id="totalExpenses">0 Ar</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon balance">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Épargne</span>
+                            <span class="stat-value" id="totalSavings">0 Ar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Répartition des dépenses</h3>
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Évolution mensuelle</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="recent-transactions">
+                    <div class="section-header">
+                        <h3>Transactions récentes</h3>
+                        <a href="#" class="view-all" data-tab="transactions">Voir tout</a>
+                    </div>
+                    <div class="transactions-list" id="recentTransactions"></div>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions" class="tab-content">
+                <header class="content-header">
+                    <h1>Transactions</h1>
+                    <button class="btn-filter" id="filterBtn">
+                        <i class="fas fa-filter"></i>
+                        Filtrer
+                    </button>
+                </header>
+
+                <div class="transactions-controls">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchTransaction" placeholder="Rechercher une transaction...">
+                    </div>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">Toutes</button>
+                        <button class="filter-tab" data-filter="revenue">Revenus</button>
+                        <button class="filter-tab" data-filter="expense">Dépenses</button>
+                    </div>
+                </div>
+
+                <div class="transactions-table-container">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Catégorie</th>
+                                <th>Description</th>
+                                <th>Montant</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Budget Tab -->
+            <div id="budget" class="tab-content">
+                <header class="content-header">
+                    <h1>Gestion du budget</h1>
+                    <button class="btn-add-category" id="addCategoryBtn">
+                        <i class="fas fa-plus"></i>
+                        Ajouter une catégorie
+                    </button>
+                </header>
+
+                <div class="budget-grid" id="budgetGrid"></div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <header class="content-header">
+                    <h1>Analyses financières</h1>
+                </header>
+
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Top 5 des dépenses</h3>
+                        <div id="topExpensesList"></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Moyenne mensuelle</h3>
+                        <div class="stat-display">
+                            <div class="stat-item">
+                                <span>Revenus moyens:</span>
+                                <strong id="avgRevenue">0 Ar</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Dépenses moyennes:</span>
+                                <strong id="avgExpense">0 Ar</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card full-width">
+                        <h3>Prévisions (3 mois)</h3>
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <header class="content-header">
+                    <h1>Paramètres</h1>
+                </header>
+
+                <div class="settings-card">
+                    <h3>Devise</h3>
+                    <select id="currencySelect">
+                        <option value="EUR">Euro (€)</option>
+                        <option value="USD">Dollar ($)</option>
+                        <option value="GBP">Livre (£)</option>
+                        <option value="XOF">Ariary (Ar)</option>
+                    </select>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Rappel mensuel</h3>
+                    <label class="switch">
+                        <input type="checkbox" id="monthlyReminder">
+                        <span class="slider"></span>
+                    </label>
+                    <p>Recevoir un rappel le 1er de chaque mois</p>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Données</h3>
+                    <button class="btn-secondary" id="exportDataBtn">
+                        <i class="fas fa-download"></i>
+                        Exporter les données
+                    </button>
+                    <button class="btn-danger" id="resetDataBtn">
+                        <i class="fas fa-trash"></i>
+                        Réinitialiser toutes les données
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nouvelle transaction</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label>Type</label>
+                    <div class="type-selector">
+                        <button type="button" class="type-btn" data-type="revenue">
+                            <i class="fas fa-arrow-up"></i> Revenu
+                        </button>
+                        <button type="button" class="type-btn" data-type="expense">
+                            <i class="fas fa-arrow-down"></i> Dépense
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <select id="category" required>
+                        <option value="">Sélectionner une catégorie</option>
+                        <optgroup label="Revenus">
+                            <option value="Salaire">💰 Salaire</option>
+                            <option value="Freelance">💼 Freelance</option>
+                            <option value="Investissement">📈 Investissement</option>
+                            <option value="Cadeau">🎁 Cadeau</option>
+                        </optgroup>
+                        <optgroup label="Dépenses">
+                            <option value="Alimentation">🛒 Alimentation</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Logement">🏠 Logement</option>
+                            <option value="Factures">💡 Factures</option>
+                            <option value="Santé">🏥 Santé</option>
+                            <option value="Éducation">📚 Éducation</option>
+                            <option value="Loisirs">🎮 Loisirs</option>
+                            <option value="Vêtements">👕 Vêtements</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="description" placeholder="Ex: Courses du mois" required>
+                </div>
+                <div class="form-group">
+                    <label>Montant</label>
+                    <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel">Annuler</button>
+                    <button type="submit" class="btn-submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="categoryModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Ajouter une catégorie de budget</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="categoryForm">
+                <div class="form-group">
+                    <label>Nom de la catégorie</label>
+                    <input type="text" id="budgetCategory" placeholder="Ex: Alimentation" required>
+                </div>
+                <div class="form-group">
+                    <label>Budget mensuel</label>
+                    <input type="number" id="budgetAmount" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel">Annuler</button>
+                    <button type="submit" class="btn-submit">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-notification" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
